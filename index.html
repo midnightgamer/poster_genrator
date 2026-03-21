@@ -12,7 +12,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;backgrou
 @media(max-width:860px){.app{grid-template-columns:1fr}}
 .panel-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:14px}
 .preview-panel{position:sticky;top:24px}
-.canvas-wrap{background:#0f172a;border-radius:var(--r);overflow:hidden;aspect-ratio:9/16;box-shadow:0 4px 24px rgba(0,0,0,.2)}
+.preview-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.preview-header .panel-title{margin-bottom:0}
+.toggle-btn{display:flex;align-items:center;gap:6px;padding:5px 12px;border:1.5px solid var(--border);border-radius:20px;background:#fff;cursor:pointer;font-size:12px;font-weight:600;color:var(--text);transition:border-color .15s,background .15s;white-space:nowrap}
+.toggle-btn:hover{border-color:var(--blue);background:#eff6ff;color:var(--blue)}
+.toggle-btn svg{width:14px;height:14px;transition:transform .25s}
+.preview-panel.collapsed .toggle-btn svg{transform:rotate(180deg)}
+.canvas-wrap{background:#0f172a;border-radius:var(--r);overflow:hidden;aspect-ratio:9/16;box-shadow:0 4px 24px rgba(0,0,0,.2);transition:max-height .3s ease,opacity .3s ease}
+.preview-panel.collapsed .canvas-wrap{max-height:0;opacity:0;pointer-events:none;margin:0;box-shadow:none}
 #c{width:100%;height:100%;display:block}
 .ctrl-panel{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:18px}
 .cg{display:flex;flex-direction:column;gap:7px}
@@ -44,8 +51,14 @@ input[type=color]{width:44px;height:36px;border:1.5px solid var(--border);border
 </head>
 <body>
 <div class="app">
-  <div class="preview-panel">
-    <h2 class="panel-title">Preview</h2>
+  <div class="preview-panel" id="previewPanel">
+    <div class="preview-header">
+      <h2 class="panel-title">Preview</h2>
+      <button class="toggle-btn" id="togglePreview">
+        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+        Hide preview
+      </button>
+    </div>
     <div class="canvas-wrap">
       <canvas id="c" width="1080" height="1920"></canvas>
     </div>
@@ -345,6 +358,15 @@ input[type=color]{width:44px;height:36px;border:1.5px solid var(--border);border
     a.download = 'generated.png';
     a.href = canvas.toDataURL('image/png');
     a.click();
+  });
+
+  // Preview collapse/expand
+  var previewPanel  = document.getElementById('previewPanel');
+  var togglePreview = document.getElementById('togglePreview');
+  var toggleLabel   = togglePreview.lastChild;
+  togglePreview.addEventListener('click', function() {
+    var collapsed = previewPanel.classList.toggle('collapsed');
+    toggleLabel.textContent = collapsed ? ' Show preview' : ' Hide preview';
   });
 
   draw();
